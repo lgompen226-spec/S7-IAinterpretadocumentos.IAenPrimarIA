@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S7 · El detective de fuentes | IA en primarIA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark:  #0d2244;
+    --mid:   #1a3a6e;
+    --blue:  #2563c0;
+    --gold:  #f59e0b;
+    --white: #ffffff;
+    --green: #16a34a;
+    --red:   #dc2626;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+  .screen.active { display: flex; }
+
+  /* ── PIE DE LICENCIA ── */
+  .license-bar {
+    background: rgba(0,0,0,0.25);
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 5px 16px;
+    text-align: center;
+    font-size: 10px;
+    color: rgba(255,255,255,0.32);
+    flex-shrink: 0;
+    font-family: 'Nunito', sans-serif;
+    line-height: 1.5;
+    letter-spacing: 0.2px;
+  }
+  .license-bar a {
+    color: rgba(245,158,11,0.55);
+    text-decoration: none;
+  }
+  .license-bar a:hover { color: var(--gold); }
+
+  /* ── PORTADA / MENÚ ── */
+  #s-menu {
+    background: radial-gradient(ellipse at 30% 20%, #1a3a6e 0%, #0d2244 70%);
+    align-items: center;
+    justify-content: flex-start;
+    overflow-y: auto;
+    padding: 28px 20px 20px;
+    text-align: center;
+    gap: 0;
+  }
+
+  .menu-top {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .menu-badge {
+    display: inline-block;
+    background: var(--blue);
+    color: var(--gold);
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 3px 14px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+
+  .menu-emojis {
+    font-size: 56px;
+    line-height: 1;
+    margin-bottom: 10px;
+    display: block;
+    animation: emojiPop 0.6s ease-out;
+  }
+
+  @keyframes emojiPop {
+    from { transform: scale(0.5); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  .menu-title {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .menu-subtitle {
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 24px;
+  }
+
+  .menu-phases {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 760px;
+    margin-bottom: 18px;
+  }
+
+  .menu-ph-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    color: var(--white);
+    padding: 13px 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .menu-ph-btn:hover { background: var(--blue); border-color: var(--blue); transform: translateY(-2px); }
+  .menu-ph-btn .ph-ico  { font-size: 22px; display: block; margin-bottom: 5px; }
+  .menu-ph-btn .ph-name { font-family: 'Baloo 2', sans-serif; font-size: 13px; font-weight: 700; display: block; margin-bottom: 2px; }
+  .menu-ph-btn .ph-time { font-size: 11px; color: var(--gold); }
+
+  .btn-start {
+    background: var(--gold);
+    color: var(--dark);
+    border: none;
+    border-radius: 14px;
+    padding: 13px 38px;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(245,158,11,0.4);
+    margin-bottom: 18px;
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(245,158,11,0.5); }
+
+  /* ── TOP BAR ── */
+  .top-bar {
+    background: var(--mid);
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    overflow-x: auto;
+  }
+
+  .tb-home {
+    background: none;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    color: var(--white);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .tb-home:hover { background: rgba(255,255,255,0.12); }
+
+  .tb-back {
+    background: none;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.7);
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-family: 'Nunito', sans-serif;
+    transition: background 0.15s;
+  }
+  .tb-back:hover { background: rgba(255,255,255,0.08); color: var(--white); }
+
+  .tab-sep { width: 1px; height: 22px; background: rgba(255,255,255,0.15); flex-shrink: 0; }
+
+  .ph-tab {
+    background: none;
+    border: 1.5px solid transparent;
+    color: rgba(255,255,255,0.5);
+    border-radius: 20px;
+    padding: 4px 11px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .ph-tab:hover, .ph-tab.cur { background: var(--gold); color: var(--dark); border-color: var(--gold); }
+
+  /* ── SCREEN BODY ── */
+  .s-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .s-body::-webkit-scrollbar { width: 3px; }
+  .s-body::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+  /* ── TIMER ── */
+  .timer-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--blue);
+    border-radius: 12px;
+    padding: 9px 15px;
+    flex-shrink: 0;
+  }
+  .timer-label { font-size: 12px; color: rgba(255,255,255,0.7); flex: 1; }
+  .timer-dig {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 29px;
+    font-weight: 800;
+    color: var(--gold);
+    min-width: 68px;
+    text-align: right;
+    transition: color 0.3s;
+  }
+  .timer-dig.warn { color: #f87171; }
+  .timer-btn {
+    background: var(--gold);
+    border: none;
+    color: var(--dark);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .timer-btn.sec { background: rgba(255,255,255,0.15); color: var(--white); }
+
+  /* ── HEADINGS ── */
+  .s-head { font-family: 'Baloo 2', sans-serif; font-size: 21px; font-weight: 800; }
+  .s-head small { font-size: 12px; font-weight: 600; color: var(--gold); display: block; margin-bottom: 2px; font-family: 'Nunito', sans-serif; }
+
+  /* ── CARD ── */
+  .card { background: var(--mid); border-radius: 12px; padding: 15px; }
+  .card-title { font-family: 'Baloo 2', sans-serif; font-size: 15px; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+
+  p, li { font-size: 14px; line-height: 1.65; }
+  ul, ol { padding-left: 18px; }
+  li { margin-bottom: 5px; }
+  strong { color: var(--gold); font-weight: 700; }
+
+  /* ── REVEAL ── */
+  .reveal-btn {
+    display: block;
+    background: rgba(245,158,11,0.15);
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .reveal-btn:hover { background: rgba(245,158,11,0.25); }
+
+  .reveal-content {
+    display: none;
+    background: rgba(255,255,255,0.08);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+    padding: 13px 15px;
+    margin-top: 7px;
+    font-size: 14px;
+    line-height: 1.65;
+    animation: slide-in 0.22s ease;
+  }
+  .reveal-content.on { display: block; }
+  @keyframes slide-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── NOTA DOCENTE ── */
+  .nota { background: rgba(245,158,11,0.1); border: 1.5px solid var(--gold); border-radius: 10px; padding: 12px 15px; font-size: 13px; line-height: 1.6; }
+  .nota-title { color: var(--gold); font-weight: 800; margin-bottom: 6px; font-family: 'Baloo 2', sans-serif; font-size: 13px; }
+
+  /* ── ALERTA ROJA ── */
+  .alerta { background: rgba(220,38,38,0.13); border: 2px solid var(--red); border-radius: 10px; padding: 12px 15px; font-size: 13px; line-height: 1.65; }
+  .alerta-title { color: #f87171; font-weight: 800; margin-bottom: 6px; font-family: 'Baloo 2', sans-serif; font-size: 13px; }
+
+  /* ── CONCEPT ── */
+  .concept { background: var(--blue); border-left: 4px solid var(--gold); border-radius: 0 10px 10px 0; padding: 13px 17px; font-size: 14px; font-weight: 600; line-height: 1.6; }
+
+  /* ── STEP LIST ── */
+  .step-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  .step-list li { display: flex; align-items: flex-start; gap: 11px; background: rgba(255,255,255,0.05); border-radius: 9px; padding: 10px 13px; font-size: 14px; margin: 0; }
+  .step-num { background: var(--gold); color: var(--dark); font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 12px; min-width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* ── GROUPS ── */
+  .group-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; }
+  .grp-card {
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.14);
+    border-radius: 11px;
+    padding: 13px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    user-select: none;
+  }
+  .grp-card .grp-ico { font-size: 26px; display: block; margin-bottom: 4px; }
+  .grp-card:hover { border-color: var(--gold); }
+  .grp-card.done { background: rgba(22,163,74,0.18); border-color: var(--green); color: #4ade80; }
+  .grp-card.active-turn { background: rgba(245,158,11,0.18); border-color: var(--gold); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); } 50% { box-shadow: 0 0 0 8px rgba(245,158,11,0); } }
+
+  /* ── YOUTUBE ── */
+  .yt-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: #cc0000;
+    color: var(--white);
+    text-decoration: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    transition: opacity 0.2s;
+  }
+  .yt-link:hover { opacity: 0.83; }
+
+  /* ── FILM CARD ── */
+  .film-card { background: linear-gradient(135deg,#1a3a6e,#0f2d5e); border: 2px solid var(--gold); border-radius: 14px; padding: 17px; display: flex; gap: 13px; align-items: flex-start; }
+  .film-ico { font-size: 42px; flex-shrink: 0; }
+  .film-title { font-family: 'Baloo 2', sans-serif; font-size: 17px; font-weight: 800; color: var(--gold); margin-bottom: 5px; }
+  .film-meta { font-size: 11px; color: rgba(255,255,255,0.45); margin-bottom: 8px; }
+  .film-desc { font-size: 13px; line-height: 1.65; color: rgba(255,255,255,0.88); }
+  .film-pregunta { margin-top: 10px; background: rgba(245,158,11,0.13); border-radius: 8px; padding: 9px 12px; font-size: 13px; font-style: italic; color: var(--gold); }
+
+  /* ── NEXT SESSION ── */
+  .next-card { background: rgba(37,99,192,0.18); border: 2px dashed rgba(37,99,192,0.65); border-radius: 12px; padding: 15px; font-size: 14px; line-height: 1.65; }
+  .next-label { font-family: 'Baloo 2', sans-serif; font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.45); margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── RECAP GRID ── */
+  .recap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .recap-item { background: rgba(255,255,255,0.05); border-radius: 9px; padding: 11px 13px; font-size: 13px; line-height: 1.55; border-left: 3px solid var(--blue); }
+  .recap-item .ri-label { font-family: 'Baloo 2', sans-serif; font-weight: 700; color: var(--gold); font-size: 12px; display: block; margin-bottom: 3px; }
+
+  /* ── COMPARE ── */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .cmp-box { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 13px; font-size: 13px; line-height: 1.6; text-align: center; }
+  .cmp-ico { font-size: 30px; display: block; margin-bottom: 6px; }
+  .cmp-title { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 14px; margin-bottom: 5px; }
+  .cmp-no  { border: 2px solid var(--red); }
+  .cmp-yes { border: 2px solid var(--green); }
+
+  /* ── DISCUSS / REFLECT ── */
+  .dq { background: var(--mid); border-radius: 9px; padding: 12px 14px; font-size: 14px; line-height: 1.65; border-left: 3px solid var(--blue); }
+  .reflect { background: rgba(37,99,192,0.14); border: 1.5px solid var(--blue); border-radius: 9px; padding: 13px 15px; font-size: 14px; line-height: 1.65; }
+
+  @media (max-width:600px) {
+    .menu-title  { font-size: 28px; }
+    .menu-phases { grid-template-columns: repeat(2,1fr); }
+    .group-grid  { grid-template-columns: repeat(2,1fr); }
+    .recap-grid  { grid-template-columns: 1fr; }
+    .compare     { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     PORTADA / MENÚ
+════════════════════════════════════════════ -->
+<div id="s-menu" class="screen active">
+  <div class="menu-top">IA en primarIA · CEIP San Fernando · 5.º de Primaria</div>
+  <div class="menu-badge">SESIÓN 7 · Primer trimestre</div>
+  <span class="menu-emojis">🕵️&thinsp;🔍&thinsp;📄</span>
+  <div class="menu-title">El detective de fuentes</div>
+  <div class="menu-subtitle">¿Cómo analiza documentos una IA? · 50 minutos</div>
+
+  <div class="menu-phases">
+    <button class="menu-ph-btn" onclick="goPhase('s-p0','p0')">
+      <span class="ph-ico">🔁</span><span class="ph-name">Fase 0 · Repaso</span><span class="ph-time">⏱ 5 min</span>
+    </button>
+    <button class="menu-ph-btn" onclick="goPhase('s-p1','p1')">
+      <span class="ph-ico">🤔</span><span class="ph-name">Fase 1 · El reto</span><span class="ph-time">⏱ 5 min</span>
+    </button>
+    <button class="menu-ph-btn" onclick="goPhase('s-p2','p2')">
+      <span class="ph-ico">🖥️</span><span class="ph-name">Fase 2 · Demostración</span><span class="ph-time">⏱ 8 min</span>
+    </button>
+    <button class="menu-ph-btn" onclick="goPhase('s-p3','p3')">
+      <span class="ph-ico">🎮</span><span class="ph-name">Fase 3 · Detectives</span><span class="ph-time">⏱ 20 min</span>
+    </button>
+    <button class="menu-ph-btn" onclick="goPhase('s-p4','p4')">
+      <span class="ph-ico">🪤</span><span class="ph-name">Fase 4 · La trampa</span><span class="ph-time">⏱ 7 min</span>
+    </button>
+    <button class="menu-ph-btn" onclick="goPhase('s-p5','p5')">
+      <span class="ph-ico">🌟</span><span class="ph-name">Fase 5 · Cierre</span><span class="ph-time">⏱ 5 min</span>
+    </button>
+  </div>
+
+  <button class="btn-start" onclick="goPhase('s-p0','p0')">▶ Comenzar · Fase 0</button>
+
+  <footer class="license-bar">
+    © Luis Gómez Peñalver · CEIP San Fernando, Fuente del Rey, Dos Hermanas (Sevilla) · 2026 &nbsp;·&nbsp; Proyecto IA en primarIA &nbsp;·&nbsp;
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FASE 0 — REPASO  (5 min)
+════════════════════════════════════════════ -->
+<div id="s-p0" class="screen">
+  <div class="top-bar">
+    <button class="tb-home" onclick="showMenu()">🏠</button>
+    <button class="tb-back" onclick="showMenu()">← Menú</button>
+    <div class="tab-sep"></div>
+    <button class="ph-tab cur"  onclick="goPhase('s-p0','p0')">F0 · Repaso</button>
+    <button class="ph-tab"      onclick="goPhase('s-p1','p1')">F1 · El reto</button>
+    <button class="ph-tab"      onclick="goPhase('s-p2','p2')">F2 · Demo</button>
+    <button class="ph-tab"      onclick="goPhase('s-p3','p3')">F3 · Juego</button>
+    <button class="ph-tab"      onclick="goPhase('s-p4','p4')">F4 · Trampa</button>
+    <button class="ph-tab"      onclick="goPhase('s-p5','p5')">F5 · Cierre</button>
+  </div>
+
+  <div class="s-body">
+    <div class="s-head"><small>Fase 0 · 5 min</small>🔁 ¿Qué hemos aprendido hasta ahora?</div>
+
+    <div class="timer-row">
+      <span class="timer-label">⏱ Tiempo de la fase</span>
+      <span class="timer-dig" id="dig-p0">05:00</span>
+      <button class="timer-btn" onclick="startT('p0')">▶ Iniciar</button>
+      <button class="timer-btn sec" onclick="pauseT('p0')">⏸</button>
+      <button class="timer-btn sec" onclick="resetT('p0',5)">↩</button>
+    </div>
+
+    <p>Antes de entrar en la sesión de hoy, repasamos el camino recorrido. Haz clic en cada sesión para desvelar lo aprendido.</p>
+
+    <div class="recap-grid">
+      <div class="recap-item"><span class="ri-label">S1 · ¿Qué sabemos ya de la IA?</span>Recogimos todo lo que ya sabíamos y lo que nos imaginábamos. Mapa de ideas previas.</div>
+      <div class="recap-item"><span class="ri-label">S2 · El juego del cartero</span>Descubrimos qué es un <strong>algoritmo</strong>: instrucciones con orden fijo que llevan siempre al mismo resultado.</div>
+      <div class="recap-item"><span class="ri-label">S3 · Programación vs. IA</span>La IA <strong>no sigue reglas fijas</strong>: aprende de ejemplos. Los programas sí siguen pasos exactos.</div>
+      <div class="recap-item"><span class="ri-label">S4 · ¿Qué es un dato?</span>Los datos son la materia prima de la IA. Sin datos, la IA no puede aprender ni responder.</div>
+      <div class="recap-item"><span class="ri-label">S5 · Quick Draw</span>Primera IA real. Vimos que <strong>falla cuando no tiene suficientes datos</strong> para reconocer algo.</div>
+      <div class="recap-item"><span class="ri-label">S6 · La IA en nuestra vida</span>Buscamos IA en nuestro entorno y la encontramos en muchos más sitios de los que pensábamos.</div>
+    </div>
+
+    <button class="reveal-btn" onclick="rev('r-conexion')">🔑 Haz clic: ¿cuál es la conexión con hoy?</button>
+    <div class="reveal-content" id="r-conexion">
+      En la S4 vimos que <strong>los datos son el alimento de la IA</strong>. Hoy descubriremos qué pasa cuando la IA solo tiene <em>un documento</em> como fuente de datos: ¿qué puede responder? ¿qué no?
+    </div>
+
+    <div class="nota">
+      <div class="nota-title">💡 Nota docente</div>
+      Conecta con S4: «¿Recordáis que dijimos que los datos son el alimento de la IA? Hoy vamos a ver una IA que solo tiene un documento para comer.» Si el grupo tarda, usa: «¿Qué pasaba en Quick Draw cuando la IA fallaba?»
+    </div>
+
+    <button class="timer-btn" style="align-self:flex-end;padding:9px 22px;font-size:13px;" onclick="goPhase('s-p1','p1')">Siguiente fase →</button>
+  </div>
+
+  <footer class="license-bar">
+    © Luis Gómez Peñalver · IA en primarIA · CEIP San Fernando · 2026 &nbsp;·&nbsp;
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FASE 1 — EL RETO  (5 min)
+════════════════════════════════════════════ -->
+<div id="s-p1" class="screen">
+  <div class="top-bar">
+    <button class="tb-home" onclick="showMenu()">🏠</button>
+    <button class="tb-back" onclick="goPhase('s-p0','p0')">← F0</button>
+    <div class="tab-sep"></div>
+    <button class="ph-tab"      onclick="goPhase('s-p0','p0')">F0 · Repaso</button>
+    <button class="ph-tab cur"  onclick="goPhase('s-p1','p1')">F1 · El reto</button>
+    <button class="ph-tab"      onclick="goPhase('s-p2','p2')">F2 · Demo</button>
+    <button class="ph-tab"      onclick="goPhase('s-p3','p3')">F3 · Juego</button>
+    <button class="ph-tab"      onclick="goPhase('s-p4','p4')">F4 · Trampa</button>
+    <button class="ph-tab"      onclick="goPhase('s-p5','p5')">F5 · Cierre</button>
+  </div>
+
+  <div class="s-body">
+    <div class="s-head"><small>Fase 1 · 5 min</small>🤔 La pregunta del día</div>
+
+    <div class="timer-row">
+      <span class="timer-label">⏱ Tiempo de la fase</span>
+      <span class="timer-dig" id="dig-p1">05:00</span>
+      <button class="timer-btn" onclick="startT('p1')">▶ Iniciar</button>
+      <button class="timer-btn sec" onclick="pauseT('p1')">⏸</button>
+      <button class="timer-btn sec" onclick="resetT('p1',5)">↩</button>
+    </div>
+
+    <button class="reveal-btn" onclick="rev('r-pregunta')" style="font-size:15px;padding:13px 16px;">
+      🔍 ¿Puede una máquina <em>leer</em> un documento y responder preguntas sobre él?
+    </button>
+    <div class="reveal-content" id="r-pregunta">
+      ¡Hoy lo descubrimos! Existe una herramienta que hace exactamente eso: <strong>le das un texto y te responde preguntas sobre ese texto.</strong> Pero hay una trampa: solo sabe lo que está en ese texto. Nada más.
+    </div>
+
+    <div class="card">
+      <div class="card-title">📓 NotebookLM — el cuaderno que solo sabe lo que le metes</div>
+      <p>Imagina un cuaderno mágico. Le metes un texto. A partir de ese momento puede responder preguntas sobre ese texto, resumirlo, buscar información dentro de él.</p>
+      <br>
+      <p>Pero si le preguntas algo que <strong>no está en el texto</strong>… el cuaderno dice: «No lo sé. Eso no está en mis fuentes.»</p>
+    </div>
+
+    <div class="compare">
+      <div class="cmp-box cmp-yes">
+        <span class="cmp-ico">📓</span>
+        <div class="cmp-title">NotebookLM</div>
+        Responde solo con lo que hay en los documentos que tú le das. <strong>Siempre cita de dónde saca la información.</strong>
+      </div>
+      <div class="cmp-box cmp-no">
+        <span class="cmp-ico">🌐</span>
+        <div class="cmp-title">Buscador normal</div>
+        Busca en todo internet. Puede mezclar fuentes buenas y malas. No siempre sabes de dónde viene cada dato.
+      </div>
+    </div>
+
+    <button class="reveal-btn" onclick="rev('r-mision')">🕵️ Haz clic para ver vuestra misión de hoy</button>
+    <div class="reveal-content" id="r-mision">
+      <strong>Vuestra misión:</strong> seréis detectives de fuentes. Tendréis tarjetas con preguntas sobre un texto. Debéis <em>predecir</em> si la IA podrá responder, comprobarlo en la pizarra, y averiguar por qué algunas preguntas la dejan sin respuesta.
+    </div>
+
+    <button class="timer-btn" style="align-self:flex-end;padding:9px 22px;font-size:13px;" onclick="goPhase('s-p2','p2')">Siguiente fase →</button>
+  </div>
+
+  <footer class="license-bar">
+    © Luis Gómez Peñalver · IA en primarIA · CEIP San Fernando · 2026 &nbsp;·&nbsp;
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FASE 2 — DEMOSTRACIÓN  (8 min)
+════════════════════════════════════════════ -->
+<div id="s-p2" class="screen">
+  <div class="top-bar">
+    <button class="tb-home" onclick="showMenu()">🏠</button>
+    <button class="tb-back" onclick="goPhase('s-p1','p1')">← F1</button>
+    <div class="tab-sep"></div>
+    <button class="ph-tab"      onclick="goPhase('s-p0','p0')">F0 · Repaso</button>
+    <button class="ph-tab"      onclick="goPhase('s-p1','p1')">F1 · El reto</button>
+    <button class="ph-tab cur"  onclick="goPhase('s-p2','p2')">F2 · Demo</button>
+    <button class="ph-tab"      onclick="goPhase('s-p3','p3')">F3 · Juego</button>
+    <button class="ph-tab"      onclick="goPhase('s-p4','p4')">F4 · Trampa</button>
+    <button class="ph-tab"      onclick="goPhase('s-p5','p5')">F5 · Cierre</button>
+  </div>
+
+  <div class="s-body">
+    <div class="s-head"><small>Fase 2 · 8 min</small>🖥️ El cuaderno en acción</div>
+
+    <div class="timer-row">
+      <span class="timer-label">⏱ Tiempo de la fase</span>
+      <span class="timer-dig" id="dig-p2">08:00</span>
+      <button class="timer-btn" onclick="startT('p2')">▶ Iniciar</button>
+      <button class="timer-btn sec" onclick="pauseT('p2')">⏸</button>
+      <button class="timer-btn sec" onclick="resetT('p2',8)">↩</button>
+    </div>
+
+    <p>Observad la pantalla grande. El docente mostrará NotebookLM con un texto sobre el pulpo. <strong>Vuestro trabajo: observar y preparar preguntas.</strong></p>
+
+    <div class="card">
+      <div class="card-title">🔎 ¿Qué tenéis que observar?</div>
+      <ul>
+        <li>¿Qué hace la IA después de recibir la pregunta?</li>
+        <li>¿Indica de dónde ha sacado la respuesta?</li>
+        <li>¿Qué pasa cuando se le pregunta algo que no está en el texto?</li>
+      </ul>
+    </div>
+
+    <div class="nota">
+      <div class="nota-title">💡 Nota docente — pasos de la demostración</div>
+      <ol style="padding-left:16px;margin-top:6px;">
+        <li style="margin-bottom:5px;">Muestra el cuaderno de NotebookLM ya creado con el texto del pulpo cargado.</li>
+        <li style="margin-bottom:5px;">Escribe o dicta una pregunta respondible: «¿Cuántos corazones tiene el pulpo?»</li>
+        <li style="margin-bottom:5px;"><strong>Haz clic en la burbuja de cita</strong> → señala el párrafo del que viene la respuesta. Dilo en voz alta: «Fijaos: la IA nos dice exactamente de dónde lo ha sacado.»</li>
+        <li style="margin-bottom:5px;">Acepta una pregunta del alumnado y pruébala.</li>
+        <li>Sin explicar por qué, escribe una trampa: «¿Qué come un león?» Deja que responda. No comentes el resultado todavía.</li>
+      </ol>
+    </div>
+
+    <button class="reveal-btn" onclick="rev('r-trampa-aviso')">⚠️ Haz clic: ¿qué dirá la IA cuando no sabe algo?</button>
+    <div class="reveal-content" id="r-trampa-aviso">
+      Responderá algo como: <em>«No encuentro información sobre esto en las fuentes proporcionadas.»</em> <strong>No expliques por qué todavía.</strong> Solo di: «Guardamos este misterio para la Fase 4.»
+    </div>
+
+    <a class="yt-link" href="https://www.youtube.com/watch?v=Xv5ZrnzA2DA" target="_blank" rel="noopener">
+      ▶&nbsp; Tutorial NotebookLM en 7 min — preparación docente
+    </a>
+
+    <div class="nota">
+      <div class="nota-title">💡 Nota docente — el gesto más importante</div>
+      Las burbujas de cita son la clave de la sesión. Cuando hagas clic en el número junto a la respuesta, el documento se ilumina en el párrafo del que viene. Practica este gesto antes de la clase hasta que salga sin dudar.
+    </div>
+
+    <button class="timer-btn" style="align-self:flex-end;padding:9px 22px;font-size:13px;" onclick="goPhase('s-p3','p3')">Siguiente fase →</button>
+  </div>
+
+  <footer class="license-bar">
+    © Luis Gómez Peñalver · IA en primarIA · CEIP San Fernando · 2026 &nbsp;·&nbsp;
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FASE 3 — DETECTIVES  (20 min)
+════════════════════════════════════════════ -->
+<div id="s-p3" class="screen">
+  <div class="top-bar">
+    <button class="tb-home" onclick="showMenu()">🏠</button>
+    <button class="tb-back" onclick="goPhase('s-p2','p2')">← F2</button>
+    <div class="tab-sep"></div>
+    <button class="ph-tab"      onclick="goPhase('s-p0','p0')">F0 · Repaso</button>
+    <button class="ph-tab"      onclick="goPhase('s-p1','p1')">F1 · El reto</button>
+    <button class="ph-tab"      onclick="goPhase('s-p2','p2')">F2 · Demo</button>
+    <button class="ph-tab cur"  onclick="goPhase('s-p3','p3')">F3 · Juego</button>
+    <button class="ph-tab"      onclick="goPhase('s-p4','p4')">F4 · Trampa</button>
+    <button class="ph-tab"      onclick="goPhase('s-p5','p5')">F5 · Cierre</button>
+  </div>
+
+  <div class="s-body">
+    <div class="s-head"><small>Fase 3 · 20 min</small>🕵️ ¡Somos detectives de fuentes!</div>
+
+    <div class="timer-row">
+      <span class="timer-label">⏱ Tiempo total del juego</span>
+      <span class="timer-dig" id="dig-p3">20:00</span>
+      <button class="timer-btn" onclick="startT('p3')">▶ Iniciar</button>
+      <button class="timer-btn sec" onclick="pauseT('p3')">⏸</button>
+      <button class="timer-btn sec" onclick="resetT('p3',20)">↩</button>
+    </div>
+
+    <div class="alerta">
+      <div class="alerta-title">🚨 Normas del juego</div>
+      <ul>
+        <li>A la pizarra sale <strong>solo el grupo en turno</strong>. El resto observa desde sus sitios.</li>
+        <li>¿Quieres intervenir desde tu sitio? <strong>Mano levantada.</strong></li>
+        <li>El docente es quien teclea. El grupo dicta la pregunta en voz alta.</li>
+        <li>Una tarjeta por turno. Cuando termina un grupo, el siguiente coge una tarjeta nueva.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Cómo funciona el turno</div>
+      <ol class="step-list">
+        <li><span class="step-num">1</span>El pequeño grupo coge una tarjeta del mazo y lee la pregunta en voz alta.</li>
+        <li><span class="step-num">2</span>El grupo <em>predice</em>: ¿cree que la IA podrá responder? Lo anota en la ficha (columna «Predicción»).</li>
+        <li><span class="step-num">3</span>Sale a la pizarra y dicta la pregunta al docente.</li>
+        <li><span class="step-num">4</span>Todos observan la respuesta: ¿citó la fuente? ¿Dijo que no sabía?</li>
+        <li><span class="step-num">5</span>El grupo regresa a su sitio y completa la fila en la ficha.</li>
+        <li><span class="step-num">6</span>Turno del siguiente grupo.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 Marcador de turnos — pulsa cuando el grupo termina</div>
+      <div class="group-grid">
+        <div class="grp-card active-turn" id="grp-1" onclick="doneGroup(1)">
+          <span class="grp-ico">🔵</span>Grupo 1
+        </div>
+        <div class="grp-card" id="grp-2" onclick="doneGroup(2)">
+          <span class="grp-ico">🟡</span>Grupo 2
+        </div>
+        <div class="grp-card" id="grp-3" onclick="doneGroup(3)">
+          <span class="grp-ico">🟢</span>Grupo 3
+        </div>
+        <div class="grp-card" id="grp-4" onclick="doneGroup(4)">
+          <span class="grp-ico">🔴</span>Grupo 4
+        </div>
+      </div>
+      <p style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:7px;">✅ Verde = turno completado &nbsp;·&nbsp; Parpadeo dorado = turno en curso</p>
+    </div>
+
+    <button class="reveal-btn" onclick="rev('r-tipos-tarjeta')">🃏 Recordatorio: los tres tipos de tarjeta</button>
+    <div class="reveal-content" id="r-tipos-tarjeta">
+      <p><strong style="color:#60a5fa;">🔢 Azul — datos:</strong> preguntas numéricas sobre el texto del pulpo. La IA debería responder.</p>
+      <p style="margin-top:6px;"><strong style="color:var(--gold);">🦑 Ámbar — curiosidades:</strong> preguntas sobre cómo vive el pulpo. La IA debería responder.</p>
+      <p style="margin-top:6px;"><strong style="color:#f97316;">🪤 Naranja — trampa:</strong> preguntas sobre cosas que <em>no están en el texto</em>. ¿Qué hará la IA?</p>
+    </div>
+
+    <div class="nota">
+      <div class="nota-title">💡 Nota docente — si la clase va rápido</div>
+      Si sobran minutos, deja que cada grupo pruebe una trampa adicional para verificar el patrón. Si va lento, limita a dos turnos por grupo y guarda el análisis para la Fase 4.
+    </div>
+
+    <button class="timer-btn" style="align-self:flex-end;padding:9px 22px;font-size:13px;" onclick="goPhase('s-p4','p4')">Siguiente fase →</button>
+  </div>
+
+  <footer class="license-bar">
+    © Luis Gómez Peñalver · IA en primarIA · CEIP San Fernando · 2026 &nbsp;·&nbsp;
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FASE 4 — LA TRAMPA  (7 min)
+════════════════════════════════════════════ -->
+<div id="s-p4" class="screen">
+  <div class="top-bar">
+    <button class="tb-home" onclick="showMenu()">🏠</button>
+    <button class="tb-back" onclick="goPhase('s-p3','p3')">← F3</button>
+    <div class="tab-sep"></div>
+    <button class="ph-tab"      onclick="goPhase('s-p0','p0')">F0 · Repaso</button>
+    <button class="ph-tab"      onclick="goPhase('s-p1','p1')">F1 · El reto</button>
+    <button class="ph-tab"      onclick="goPhase('s-p2','p2')">F2 · Demo</button>
+    <button class="ph-tab"      onclick="goPhase('s-p3','p3')">F3 · Juego</button>
+    <button class="ph-tab cur"  onclick="goPhase('s-p4','p4')">F4 · Trampa</button>
+    <button class="ph-tab"      onclick="goPhase('s-p5','p5')">F5 · Cierre</button>
+  </div>
+
+  <div class="s-body">
+    <div class="s-head"><small>Fase 4 · 7 min</small>🪤 El momento de la verdad</div>
+
+    <div class="timer-row">
+      <span class="timer-label">⏱ Tiempo de la fase</span>
+      <span class="timer-dig" id="dig-p4">07:00</span>
+      <button class="timer-btn" onclick="startT('p4')">▶ Iniciar</button>
+      <button class="timer-btn sec" onclick="pauseT('p4')">⏸</button>
+      <button class="timer-btn sec" onclick="resetT('p4',7)">↩</button>
+    </div>
+
+    <p>Ya tenéis los resultados en la ficha. Ahora viene la pregunta clave:</p>
+
+    <div class="dq">
+      ❓ <strong>¿Qué tienen en común todas las tarjetas que la IA no pudo responder?</strong><br>
+      Pensad 30 segundos antes de que nadie hable.
+    </div>
+
+    <button class="reveal-btn" onclick="rev('r-respuesta-comun')">🔓 Desvelar la respuesta</button>
+    <div class="reveal-content" id="r-respuesta-comun">
+      <p>Las preguntas que la IA <strong>no pudo responder</strong> eran sobre cosas que <strong>no estaban en el texto del pulpo</strong>.</p>
+      <p style="margin-top:7px;">¿Qué come un león? No aparece en el texto. ¿Cuándo se inventó la bombilla? Tampoco. La IA no buscó en internet: solo miró dentro de su cuaderno.</p>
+    </div>
+
+    <div class="concept">
+      📌 Concepto clave: <strong>IA fundamentada</strong><br><br>
+      NotebookLM solo sabe lo que hay en sus fuentes. Nosotros decidimos qué fuentes le damos. Si no está en el documento, la IA no puede responderlo. <strong>Sus límites los ponemos nosotros.</strong>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💬 Preguntas para el debate rápido</div>
+      <button class="reveal-btn" onclick="rev('r-d1')" style="margin-bottom:4px;">Pregunta 1 — haz clic para revelar</button>
+      <div class="reveal-content" id="r-d1">Si le cargáramos un libro de cocina, ¿podría responder preguntas de matemáticas? ¿Por qué?</div>
+
+      <button class="reveal-btn" onclick="rev('r-d2')" style="margin-top:7px;margin-bottom:4px;">Pregunta 2 — haz clic para revelar</button>
+      <div class="reveal-content" id="r-d2">¿Qué ventajas tiene que la IA solo use nuestras fuentes? ¿Y qué desventajas?</div>
+
+      <button class="reveal-btn" onclick="rev('r-d3')" style="margin-top:7px;margin-bottom:4px;">Pregunta 3 — haz clic para revelar</button>
+      <div class="reveal-content" id="r-d3">Si la IA solo sabe lo que está en el documento… ¿quién es responsable de lo que aprende?</div>
+    </div>
+
+    <button class="timer-btn" style="align-self:flex-end;padding:9px 22px;font-size:13px;" onclick="goPhase('s-p5','p5')">Siguiente fase →</button>
+  </div>
+
+  <footer class="license-bar">
+    © Luis Gómez Peñalver · IA en primarIA · CEIP San Fernando · 2026 &nbsp;·&nbsp;
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FASE 5 — CIERRE  (5 min)
+════════════════════════════════════════════ -->
+<div id="s-p5" class="screen">
+  <div class="top-bar">
+    <button class="tb-home" onclick="showMenu()">🏠</button>
+    <button class="tb-back" onclick="goPhase('s-p4','p4')">← F4</button>
+    <div class="tab-sep"></div>
+    <button class="ph-tab"      onclick="goPhase('s-p0','p0')">F0 · Repaso</button>
+    <button class="ph-tab"      onclick="goPhase('s-p1','p1')">F1 · El reto</button>
+    <button class="ph-tab"      onclick="goPhase('s-p2','p2')">F2 · Demo</button>
+    <button class="ph-tab"      onclick="goPhase('s-p3','p3')">F3 · Juego</button>
+    <button class="ph-tab"      onclick="goPhase('s-p4','p4')">F4 · Trampa</button>
+    <button class="ph-tab cur"  onclick="goPhase('s-p5','p5')">F5 · Cierre</button>
+  </div>
+
+  <div class="s-body">
+    <div class="s-head"><small>Fase 5 · 5 min</small>🌟 ¿Qué nos llevamos hoy?</div>
+
+    <div class="timer-row">
+      <span class="timer-label">⏱ Tiempo de la fase</span>
+      <span class="timer-dig" id="dig-p5">05:00</span>
+      <button class="timer-btn" onclick="startT('p5')">▶ Iniciar</button>
+      <button class="timer-btn sec" onclick="pauseT('p5')">⏸</button>
+      <button class="timer-btn sec" onclick="resetT('p5',5)">↩</button>
+    </div>
+
+    <div class="reflect">
+      <strong>Antes de salir, reflexiona sobre estas tres cosas:</strong>
+      <ul style="margin-top:8px;">
+        <li>¿Qué cosa nueva sobre la IA has descubierto hoy?</li>
+        <li>¿Qué tarjeta trampa te ha sorprendido más?</li>
+        <li>¿En qué situación de tu vida sería útil una IA que solo lee <em>tus</em> documentos?</li>
+      </ul>
+    </div>
+
+    <button class="reveal-btn" onclick="rev('r-frase-clave')">📌 Frase clave de la sesión — haz clic</button>
+    <div class="reveal-content" id="r-frase-clave">
+      <em style="font-size:16px;font-weight:600;">"La IA no sabe lo que no le has dado. Sus límites los decides tú."</em>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎬 Película recomendada</div>
+      <div class="film-card">
+        <span class="film-ico">🤖</span>
+        <div>
+          <div class="film-title">El robot salvaje</div>
+          <div class="film-meta">The Wild Robot · DreamWorks Animation · 2024 · 1 h 42 min</div>
+          <div class="film-desc">
+            Roz es una robot que se activa sola en una isla salvaje. Tiene mucha información cargada, pero ninguna de ella sirve para sobrevivir entre animales reales: no sabe criar un ganso, no entiende el peligro del invierno, no conoce el miedo. Aprende únicamente de lo que observa y vive, un «documento» a la vez. Cada vez que la situación supera lo que tiene cargado, falla o se queda sin respuesta.
+          </div>
+          <div class="film-pregunta">
+            🤔 <em>Si a Roz solo le hubieran cargado información sobre fábricas, ¿habría sobrevivido en la isla? ¿Por qué?</em>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="next-card">
+      <div class="next-label">🚀 Próxima sesión — S8</div>
+      <p>Hoy conocimos una IA que <strong>solo sabe lo que está en nuestro documento</strong>. En la S8 conoceremos a <strong>Gemini</strong>: una IA que responde <em>de memoria</em>, sin que le demos ningún texto. Aprenderemos a hacerle preguntas (prompts) y veremos qué ventajas y qué riesgos tiene que una IA «sepa de todo».</p>
+      <p style="margin-top:8px;">La pregunta con la que entraremos: <strong>¿Será más lista… o se inventará más cosas?</strong></p>
+    </div>
+
+    <div style="text-align:center;margin-top:4px;">
+      <button class="btn-start" onclick="showMenu()">🏠 Volver al menú</button>
+    </div>
+  </div>
+
+  <footer class="license-bar">
+    © Luis Gómez Peñalver · IA en primarIA · CEIP San Fernando · 2026 &nbsp;·&nbsp;
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>
+  </footer>
+</div>
+
+<script>
+  // ── NAVEGACIÓN ──
+  const ALL = ['s-menu','s-p0','s-p1','s-p2','s-p3','s-p4','s-p5'];
+
+  function showMenu() {
+    ALL.forEach(id => document.getElementById(id).classList.remove('active'));
+    document.getElementById('s-menu').classList.add('active');
+  }
+
+  function goPhase(screenId) {
+    ALL.forEach(id => document.getElementById(id).classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+  }
+
+  // ── REVELAR ──
+  function rev(id) {
+    document.getElementById(id).classList.toggle('on');
+  }
+
+  // ── TIMERS ──
+  const T = {};
+
+  function initT(id, mins) {
+    T[id] = { total: mins * 60, rem: mins * 60, running: false, iv: null };
+  }
+
+  function startT(id) {
+    if (!T[id] || T[id].running) return;
+    T[id].running = true;
+    T[id].iv = setInterval(() => {
+      if (T[id].rem <= 0) {
+        clearInterval(T[id].iv);
+        T[id].running = false;
+        document.getElementById('dig-' + id).classList.add('warn');
+        return;
+      }
+      T[id].rem--;
+      drawT(id);
+    }, 1000);
+  }
+
+  function pauseT(id) {
+    if (!T[id]) return;
+    clearInterval(T[id].iv);
+    T[id].running = false;
+  }
+
+  function resetT(id, mins) {
+    if (!T[id]) return;
+    clearInterval(T[id].iv);
+    T[id].running = false;
+    T[id].rem = mins * 60;
+    document.getElementById('dig-' + id).classList.remove('warn');
+    drawT(id);
+  }
+
+  function drawT(id) {
+    const m = Math.floor(T[id].rem / 60);
+    const s = T[id].rem % 60;
+    document.getElementById('dig-' + id).textContent =
+      String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+
+  // ── MARCADOR GRUPOS ──
+  function doneGroup(n) {
+    const el = document.getElementById('grp-' + n);
+    el.classList.remove('active-turn');
+    el.classList.add('done');
+    // activar siguiente sin completar
+    for (let i = 1; i <= 4; i++) {
+      const g = document.getElementById('grp-' + i);
+      if (!g.classList.contains('done')) {
+        g.classList.add('active-turn');
+        break;
+      }
+    }
+  }
+
+  // ── INIT ──
+  initT('p0', 5);
+  initT('p1', 5);
+  initT('p2', 8);
+  initT('p3', 20);
+  initT('p4', 7);
+  initT('p5', 5);
+</script>
+</body>
+</html>
